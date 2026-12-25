@@ -14,6 +14,21 @@ test('R2/R3: server-rendered research charts expose default views, unique native
     const { default: ResearchPatternChart } = await server.ssrLoadModule('/ResearchPatternChart.jsx');
     const render = clusterId => renderToStaticMarkup(React.createElement(ResearchPatternChart, { clusterId }));
 
+    await t.test('the labeled example separates within-series shape from overall elevation', async () => {
+      const { default: App } = await server.ssrLoadModule('/life-success-profile-match.jsx');
+      const markup = renderToStaticMarkup(React.createElement(App));
+      assert.match(markup, /aria-pressed="true">Example<\/button>/);
+      assert.equal([...markup.matchAll(/type="range"/g)].length, 5);
+      assert.equal([...markup.matchAll(/aria-controls="comparison"/g)].length, 13);
+      assert.match(markup, /Ingenuity, Shape similarity/);
+      assert.ok(markup.includes('r = +0.90'));
+      assert.ok(markup.includes('Overall level (elevation)</h3><strong>+0.404'));
+      assert.deepEqual([...markup.matchAll(/class="observed">([^<]+)/g)].map(m => m[1]),
+        ['−0.21', '−1.32', '+0.50', '−0.58', '+1.62']);
+      assert.deepEqual([...markup.matchAll(/class="research">([^<]+)/g)].map(m => m[1]),
+        ['−0.51', '−1.57', '+0.35', '+0.29', '+1.44']);
+    });
+
     await t.test('all ten types have five-point charts, full text alternatives, and the shared zero baseline', () => {
       const counts = [14, 15, 4, 14, 22, 11, 21, 15, 20, 12];
       for (let id = 1; id <= 10; id++) {

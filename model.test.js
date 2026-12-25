@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { VARS, REVERSE_LABELS, OBSERVED_S7 } from './data.js';
@@ -12,15 +12,24 @@ import {
 
 const almost = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} vs ${expected}`);
 
-test('all 148 rows retain the audited app1 source values; app1 is untouched', () => {
-  const source = readFileSync(new URL('../app1/life-success-profile-match.jsx', import.meta.url), 'utf8');
+test('all 148 rows retain the audited app1 source values', () => {
+  // Pin the serialized rows as well so standalone clones can check the data.
+  assert.equal(createHash('sha256').update(JSON.stringify(VARS)).digest('hex'),
+    '053ac3f7d814696406a181514cf61ee462ecee7676b0cb8893ec64689b1d11d5');
+  assert.equal(VARS.length, 148);
+  assert.deepEqual(CLUSTER_MODELS.map(row => row.rows.length), [14,15,4,14,22,11,21,15,20,12]);
+  assert.deepEqual(FAMILY_MODELS.map(row => row.rows.length), [33,83,32]);
+});
+
+const original = process.env.APP1_SOURCE || new URL('../app1/life-success-profile-match.jsx', import.meta.url);
+test('original app1 source is untouched and matches every row', {
+  skip: !process.env.APP1_SOURCE && !existsSync(original) && 'Set APP1_SOURCE to the original JSX for the direct comparison',
+}, () => {
+  const source = readFileSync(original, 'utf8');
   assert.equal(createHash('sha256').update(source).digest('hex').toUpperCase(), '7DACF62EA2069334A4A2E66B50AC68B0807A31CB6202E1B741C0E85A2204A7DC');
   const sandbox = {};
   vm.runInNewContext(source.slice(source.indexOf('const VARS'), source.indexOf('const CLUSTERS')) + '\nthis.rows = VARS;', sandbox);
   assert.deepEqual(VARS, JSON.parse(JSON.stringify(sandbox.rows)));
-  assert.equal(VARS.length, 148);
-  assert.deepEqual(CLUSTER_MODELS.map(row => row.rows.length), [14,15,4,14,22,11,21,15,20,12]);
-  assert.deepEqual(FAMILY_MODELS.map(row => row.rows.length), [33,83,32]);
 });
 
 test('Ingenuity clarifies its research theme and exemplar without changing membership', () => {

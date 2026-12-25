@@ -17,12 +17,20 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5175**. The development server binds to the local loopback interface. For a production bundle, use `npm run build`; `npm run preview` serves that bundle locally at http://127.0.0.1:4175.
+Open **http://127.0.0.1:5175/life-success-profile-match/**. The development server binds to the local loopback interface. For a production bundle, use `npm run build`. The command `npm run preview` serves that bundle locally at http://127.0.0.1:4175/life-success-profile-match/.
 
 ```sh
 npm test
 npm run build
 ```
+
+## Exploring a profile
+
+The explorer opens on an editable **Example**. Switch to **My profile** for a separate, initially empty set of fields. Both drafts stay in memory while switching. Type a decimal, move a slider in whole percentile points, or paste five values in the displayed order. Switching the first trait reverses its value in both drafts. Reset restores the sample, and Clear empties only the personal draft.
+
+Readers can select a form or family and inspect where the two patterns align. Signed bars share a zero and a common axis across both rankings. Shape uses a fixed correlation scale. Linear indices share an adaptive axis labeled in mean criterion SD units. The paired plot divides each centered vector by its own root mean square across the five traits. This puts relative positions on a common scale without equating trait levels and regression coefficients. Each coordinate lies between −2 and +2. This display transformation leaves Pearson correlation unchanged. The separate level table retains the original normal scores and their deviations.
+
+The research and sensitivity sections support further investigation. A close match is a prompt for reflection. This application does not forecast a person's success.
 
 ## What this version computes
 
@@ -68,7 +76,7 @@ Each expanded form of success contains a five-trait line chart in all three scor
 
 The chart reads the published β* values from Tables 9–11, re-centered to remove small two-decimal rounding residues. All ten charts and both datasets use the same −0.250 to +0.250 vertical scale; signed values are displayed to three decimals to distinguish averages, without claiming extra source precision. For example, Ingenuity’s exemplar is `Organizational citizenship behavior: Change`: the printed vector [−0.01, −0.11, 0.03, 0.03, 0.05] becomes [−0.008, −0.108, 0.032, 0.032, 0.052].
 
-β* means a regression coefficient minus its variable’s mean coefficient across the five traits. Positive and negative deviations indicate regression weights above or below that five-trait mean. Their signs do not imply causal effects and do not necessarily indicate a positive or negative overall association. The charts show fixed research patterns—not the user’s profile, required personal levels, success probabilities, elevation or the complete combined score. Switching datasets does not affect scoring. Generated interpretations preserve tied extrema. Charts include full trait labels, numeric text alternatives and a labeled zero baseline; narrow screens scroll the chart locally.
+β* means a regression coefficient minus its variable’s mean coefficient across the five traits. Positive and negative deviations indicate regression weights above or below that five-trait mean. Their signs do not imply causal effects and do not necessarily indicate a positive or negative overall association. The charts show fixed research patterns—not the user’s profile, required personal levels, success probabilities, elevation or the complete combined score. Switching datasets does not affect scoring. Generated interpretations preserve tied extrema. Charts include full trait labels, numeric text alternatives and a labeled zero baseline; narrow screens use a horizontal dot plot with the same scale and numeric labels.
 
 These are redraws inspired by [Figure 6 (p. 801) and Tables 9–11](https://doi.org/10.1037/bul0000476), not exact recreations. Confidence/error bars are intentionally omitted because their numeric values are unavailable here. The app uses no new chart dependencies or external assets.
 
@@ -108,7 +116,9 @@ Sources:
 
 ## Files and checks
 
-- `life-success-profile-match.jsx`: React interface, input states, research explanation and sensitivity display.
+- `life-success-profile-match.jsx` handles input drafts, appearance and navigation.
+- `Results.jsx` renders ranking, selected profile comparison, model components and sensitivity.
+- `Research.jsx` contains the methods and research details for each form.
 - `model.js`: pure validation, conversion, matching, tie and scenario functions.
 - `regression.js`: covariance solver, criterion-specific regressions, algebraic decomposition, group indices and sensitivity by mode.
 - `data.js`: source values and research metadata.
@@ -118,9 +128,9 @@ Sources:
 - `research-patterns.js`: explicit Figure 6 exemplar mapping, fixed chart scale, source-only pattern selection, display formatting and tie-aware interpretation.
 - `ResearchPatternChart.jsx`: independent per-cluster radio selection, accessible SVG and research-pattern explanation.
 - `research-patterns.test.js`: all ten source mappings and literal exemplar oracles, centering, means, bounds, non-mutation, mode independence and tied interpretations.
-- `research-pattern-chart.test.js`: server-rendered chart structure, default selection, unique control names, accessible labels and research caveats using the existing Vite/React dependencies. Browser interaction and responsive/theme appearance still require runtime verification.
+- `research-pattern-chart.test.js`: server-rendered chart structure, default selection, unique control names, accessible labels and research caveats using the existing Vite/React dependencies. Browser interaction and responsive appearance are checked separately.
 
-The data-preservation tests verify the integrity of the audited source values and model structure. Update their provenance expectations only after an explicit source review.
+The data-preservation tests check the serialized 148 rows against a pinned digest in every clone. An additional direct comparison reads the original JSX at `../app1/life-success-profile-match.jsx` or the path in `APP1_SOURCE`. This extra test is skipped if the default file is absent and no path is specified. Update provenance expectations only after an explicit source review.
 
 Verification on 4 September 2026: all automated tests passed, and the production build succeeded. The offline source audit confirmed all 740 observed correlations match the pinned workbook. The tests cover every covariance coordinate, sparse numeric/text profiles, missing-result suppression and recovery, typed solver inputs, and the existing numerical thresholds.
 
@@ -130,6 +140,6 @@ All user entries are held in this browser tab's memory. The app sends no questio
 
 ## Appearance
 
-The interface starts in light mode. The Light / Dark button in the header switches appearance without changing inputs, comparisons, or open research details. It is keyboard accessible and exposes its dark-mode state to assistive technology.
+The interface starts in light mode. The moon or sun button in the header switches appearance without changing inputs, comparisons, or open research details. It is keyboard accessible and exposes its dark-mode state to assistive technology.
 
 Only the appearance preference is saved in local storage. Reloading keeps that preference while clearing profile entries. If browser storage is unavailable, the switch still works for the current session. No external fonts or visual asset services are used.

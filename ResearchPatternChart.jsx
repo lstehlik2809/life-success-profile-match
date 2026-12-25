@@ -50,6 +50,16 @@ export default function ResearchPatternChart({ clusterId }) {
           </g>)}
         </svg>
       </div>
+      <div className="compact-pattern" role="img" aria-label={caption + '. Relative regression weights, β*. ' + valuesText}>
+        <div className="heading"><b>Relative weight (β*)</b><span>0 = mean</span></div>
+        <div className="axis"><span>−0.250</span><span>0</span><span>+0.250</span></div>
+        {pattern.points.map(point => <div key={point.trait}>
+          <div className="heading">{point.name} <strong>{formatPatternWeight(point.value)}</strong></div>
+          <div className="track">
+            <i className="dot" style={{left: (point.value - PATTERN_SCALE.min) / (PATTERN_SCALE.max - PATTERN_SCALE.min) * 100 + '%'}} />
+          </div>
+        </div>)}
+      </div>
       <p className="research-pattern-reading">{describeResearchPattern(pattern.points)}</p>
     </figure>
     <div className="research-pattern-notes">
